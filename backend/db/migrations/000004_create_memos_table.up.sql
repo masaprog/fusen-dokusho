@@ -1,0 +1,8 @@
+CREATE TABLE memos (
+    id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+    book_records_id    BIGINT   NOT NULL,
+    content    TEXT     NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_memos_book FOREIGN KEY (book_records_id) REFERENCES book_records(id) ON DELETE CASCADE
+);
