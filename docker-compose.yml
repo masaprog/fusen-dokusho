@@ -59,33 +59,33 @@ services:
     networks:
       - fusen-dokusho-network
 
-  # フロントエンド（Next.js）サービス
-  # ※ Next.js を作成するまではコメントアウトしておく
-  # frontend:
-  #   container_name: fusen-dokusho-frontend
-  #   # frontend/Dockerfile.devファイルを使ってビルドする
-  #   build:
-  #     context: ./frontend
-  #     dockerfile: Dockerfile.dev
-  #   ports:
-  #     # ホストPCの3000番ポートを、コンテナの3000番ポートに接続する
-  #     - "3000:3000"
-  #   volumes:
-  #     # ホストPCのfrontendフォルダとコンテナを同期する（ホットリロードのため）
-  #     - ./frontend:/app
-  #     # node_modulesは同期対象から除外する（パフォーマンス向上のため）
-  #     - /app/node_modules
-  #     - /app/.next
-  #   environment:
-  #     # APIのベースURLを設定する（フロントエンドからバックエンドへのリクエストに使用）
-  #     API_BASE_URL: "http://backend:8080"
-  #     # Next.jsのホットリロードを有効にする
-  #     WATCHPACK_POLLING: "true"
-  #   depends_on:
-  #     # backendサービスが起動してからfrontendサービスを起動する
-  #     - backend
-  #   networks:
-  #     - fusen-dokusho-network
+    # フロントエンド（Next.js）サービス
+    # ※ Next.js を作成するまではコメントアウトしておく
+  frontend:
+    container_name: fusen-dokusho-frontend
+    # frontend/Dockerfile.devファイルを使ってビルドする
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      # ホストPCの3000番ポートを、コンテナの3000番ポートに接続する
+      - "3000:3000"
+    volumes:
+      # ホストPCのfrontendフォルダとコンテナを同期する（ホットリロードのため）
+      - ./frontend:/app
+      # node_modulesは同期対象から除外する（パフォーマンス向上のため）
+      - /app/node_modules
+      - /app/.next
+    environment:
+      # APIのベースURLを設定する（フロントエンドからバックエンドへのリクエストに使用）
+      API_BASE_URL: "http://backend:8080"
+      # Next.jsのホットリロードを有効にする
+      WATCHPACK_POLLING: "true"
+    depends_on:
+      # backendサービスが起動してからfrontendサービスを起動する
+      - backend
+    networks:
+      - fusen-dokusho-network
 
 # サービス間で通信するためのカスタムネットワーク
 networks:
