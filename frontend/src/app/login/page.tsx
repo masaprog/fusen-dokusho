@@ -18,6 +18,14 @@ function LoginForm() {
   // 会員登録の直後なら、完了メッセージを出す
   const registered = searchParams.get('registered');
 
+  // middleware から送られてきた「ログイン後に戻るページ」
+  // 「/」で始まり「//」で始まらないものだけ使う（外部サイトに飛ばされる攻撃を防ぐため）
+  const redirectParam = searchParams.get('redirect');
+  const redirectTo =
+    redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')
+      ? redirectParam
+      : '/books';
+
   // フォーム送信時のイベントハンドラ
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -44,9 +52,9 @@ function LoginForm() {
       const data = await res.json();
 
       if (res.ok) {
-        // TODO: 本の一覧（/books）を作ったら、移動先を /books に変える
-        router.push('/?logged-in=1');
-        router.refresh(); // ログイン状態を画面に反映するため再読み込み
+        // 元のページ（なければ本の一覧）へ移動する
+        router.push(redirectTo);
+        router.refresh(); // ヘッダーのログイン状態を画面に反映するため再読み込み
       } else {
         setErrorMessage(data.error || 'ログインに失敗しました。');
       }
