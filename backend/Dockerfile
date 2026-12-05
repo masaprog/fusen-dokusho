@@ -44,8 +44,6 @@ WORKDIR /app
 COPY --from=builder /app/server /app/server
 # ビルドステージからマイグレーションファイルもコピーする
 COPY --from=builder /app/db /app/db
-# ビルドステージからアップロードファイル保存用ディレクトリもコピーする
-COPY --from=builder /app/uploads /app/uploads
 
 # .envファイルをイメージに含めたい場合はここでコピーするが、Cloud Runでは環境変数で渡すため通常は含めない
 # COPY .env .env

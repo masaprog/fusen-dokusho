@@ -35,6 +35,8 @@ func main() {
 	// Ginのデフォルトルーターを作成する
 	router := gin.Default()
 
+	router.SetTrustedProxies(nil)
+
 	// CORSを設定する
 	frontendOrigin := os.Getenv("FRONTEND_BASE_URL")
 	if frontendOrigin == "" {
