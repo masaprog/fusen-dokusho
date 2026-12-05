@@ -15,9 +15,8 @@ import (
 	_ "github.com/golang-migrate/migrate/v4/source/file"
 
 	"github.com/masaprog/fusen-dokusho/backend/internal/database"
-	// handler と middleware は、作ったタイミングで import に追加する
-	// "github.com/masaprog/fusen-dokusho/backend/internal/handler"
-	// "github.com/masaprog/fusen-dokusho/backend/internal/middleware"
+	"github.com/masaprog/fusen-dokusho/backend/internal/handler"
+	"github.com/masaprog/fusen-dokusho/backend/internal/middleware"
 )
 
 func main() {
@@ -63,23 +62,23 @@ func main() {
 		})
 
 		// TODO: 会員登録・ログイン
-		// api.POST("/users", handler.RegisterUserHandler)
-		// auth := api.Group("/auth")
-		// {
-		// 	auth.POST("/login", handler.LoginHandler)
-		// 	auth.POST("/logout", handler.LogoutHandler)
-		// }
+		api.POST("/users", handler.RegisterUserHandler)
+		auth := api.Group("/auth")
+		{
+		auth.POST("/login", handler.LoginHandler)
+		auth.POST("/logout", handler.LogoutHandler)
+		}
 	}
 
 	// TODO: ログインが必要なルート（本・ふせん・アカウント）
-	// authorized := api.Group("/")
-	// authorized.Use(middleware.AuthMiddleware())
-	// {
-	// 	authorized.GET("/users/me", handler.GetUserMeHandler)
-	// 	authorized.PUT("/users", handler.UpdateUserHandler)
-	// 	authorized.GET("/books", ...)
-	// 	authorized.POST("/books", ...)
-	// }
+	authorized := api.Group("/")
+	authorized.Use(middleware.AuthMiddleware())
+	{
+	authorized.GET("/users/me", handler.GetUserMeHandler)
+	authorized.PUT("/users", handler.UpdateUserHandler)
+	// authorized.GET("/books", ...)
+	// authorized.POST("/books", ...)
+	}
 
 	// TODO: 管理者だけが使えるルート（メンバー管理・ジャンル管理）
 	// admin := api.Group("/admin")
