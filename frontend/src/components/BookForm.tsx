@@ -1,6 +1,7 @@
 'use client'; // クライアント（ブラウザ）側で動作
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { STATUS_OPTIONS, type BookStatus, type Genre } from '@/types/book';
 
 // 本のフォームに渡すデータ（props）の型定義
@@ -10,12 +11,14 @@ interface BookFormProps {
   submitLabel: string; // 送信ボタンの表示名
   cancelHref: string; // キャンセルしたときの戻り先
   fieldErrors?: Record<string, string>; // 項目ごとのエラー（例：{ title: 'タイトルを入力してください' }）
+  showRating?: boolean; // 評価（★）の入力欄を出すかどうか（編集画面で使う）
   // 入力欄の初期値（本の編集画面で使う）
   initialValues?: {
     title: string;
     author: string;
     status: BookStatus;
     genreId: number | null;
+    rating?: number | null;
   };
 }
 
@@ -40,8 +43,12 @@ export default function BookForm({
   submitLabel,
   cancelHref,
   fieldErrors = {},
-  initialValues = { title: '', author: '', status: 'want_to_read', genreId: null },
+  showRating = false,
+  initialValues = { title: '', author: '', status: 'want_to_read', genreId: null, rating: null },
 }: BookFormProps) {
+  // 選択中の評価（null は未評価）
+  const [rating, setRating] = useState<number | null>(initialValues.rating ?? null);
+
   return (
     <form onSubmit={onSubmit} className="w-full space-y-6 p-6 md:p-8 bg-white shadow-lg rounded-xl">
       <div>
@@ -95,6 +102,38 @@ export default function BookForm({
         </select>
         <FieldError message={fieldErrors.genreId} />
       </div>
+
+      {showRating && (
+        <div>
+          <p className={labelStyle}>
+            評価<span className={optionalBadge}>任意</span>
+          </p>
+          <div className="flex items-center gap-1">
+            {/* ★をクリックすると、その数の評価になる */}
+            {[1, 2, 3, 4, 5].map((n) => (
+              <button
+                key={n}
+                type="button" // type="button" にしないと、押したときにフォームが送信されてしまう
+                onClick={() => setRating(n)}
+                className={`text-3xl leading-none ${rating !== null && n <= rating ? 'text-amber-500' : 'text-gray-300'} hover:scale-110 transition-transform`}
+                aria-label={`${n}つ星`}
+              >
+                ★
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setRating(null)}
+              className="ml-3 text-sm text-gray-500 hover:underline"
+            >
+              クリア
+            </button>
+          </div>
+          {/* 選んだ評価をフォームの値として送るための、見えない入力欄 */}
+          <input type="hidden" name="rating" value={rating ?? ''} />
+          <FieldError message={fieldErrors.rating} />
+        </div>
+      )}
 
       <div className="flex gap-4">
         <button type="submit" className="flex-1 bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-sm font-semibold">

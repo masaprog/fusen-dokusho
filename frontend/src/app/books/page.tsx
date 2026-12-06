@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { serverFetch } from '@/lib/api';
 import { STATUS_LABELS, type Book } from '@/types/book';
+import StarRating from '@/components/StarRating';
 
 // 本の一覧ページ（/books）
 // async のサーバーコンポーネント：サーバー側でデータを取得してから画面を作る
@@ -11,8 +12,8 @@ export default async function BooksPage({
 }) {
   const sp = await searchParams;
 
-  // 本の登録などの直後なら、完了メッセージを出す
-  const message = sp.created ? '登録しました' : null;
+  // 本の登録・削除の直後なら、完了メッセージを出す
+  const message = sp.created ? '登録しました' : sp.deleted ? '削除しました' : null;
 
   // バックエンドから、ログイン中のユーザーの本を取得する
   const res = await serverFetch('/api/books');
@@ -51,7 +52,10 @@ export default async function BooksPage({
                 href={`/books/${book.id}`}
                 className="block bg-white border-l-4 border-amber-400 shadow-sm hover:shadow-md p-4 rounded-r"
               >
-                <p className="font-bold text-lg">{book.title}</p>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-bold text-lg break-words">{book.title}</p>
+                  {book.rating !== null && <StarRating rating={book.rating} />}
+                </div>
                 <p className="text-sm text-gray-600 mt-1">
                   {book.author ?? '著者未登録'}
                   <span className="mx-2 text-gray-300">|</span>

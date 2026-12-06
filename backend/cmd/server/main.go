@@ -80,6 +80,9 @@ func main() {
 		// 本
 		authorized.GET("/books", handler.GetBooksHandler)
 		authorized.POST("/books", handler.CreateBookHandler)
+		authorized.GET("/books/:id", handler.GetBookHandler)
+		authorized.PUT("/books/:id", handler.UpdateBookHandler)
+		authorized.DELETE("/books/:id", handler.DeleteBookHandler)
 
 		// ジャンル（選択肢）
 		authorized.GET("/genres", handler.GetGenresHandler)
