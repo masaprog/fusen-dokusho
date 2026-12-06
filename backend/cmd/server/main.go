@@ -74,10 +74,15 @@ func main() {
 	authorized := api.Group("/")
 	authorized.Use(middleware.AuthMiddleware())
 	{
-	authorized.GET("/users/me", handler.GetUserMeHandler)
-	authorized.PUT("/users", handler.UpdateUserHandler)
-	// authorized.GET("/books", ...)
-	// authorized.POST("/books", ...)
+		authorized.GET("/users/me", handler.GetUserMeHandler)
+		authorized.PUT("/users", handler.UpdateUserHandler)
+
+		// 本
+		authorized.GET("/books", handler.GetBooksHandler)
+		authorized.POST("/books", handler.CreateBookHandler)
+
+		// ジャンル（選択肢）
+		authorized.GET("/genres", handler.GetGenresHandler)
 	}
 
 	// TODO: 管理者だけが使えるルート（メンバー管理・ジャンル管理）
