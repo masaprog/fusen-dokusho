@@ -84,6 +84,11 @@ func main() {
 		authorized.PUT("/books/:id", handler.UpdateBookHandler)
 		authorized.DELETE("/books/:id", handler.DeleteBookHandler)
 
+		// ふせん
+		authorized.GET("/books/:id/memos", handler.GetMemosHandler)
+		authorized.POST("/books/:id/memos", handler.CreateMemoHandler)
+		authorized.DELETE("/books/:id/memos/:memoId", handler.DeleteMemoHandler)
+
 		// ジャンル（選択肢）
 		authorized.GET("/genres", handler.GetGenresHandler)
 	}

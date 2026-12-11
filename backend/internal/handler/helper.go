@@ -1,6 +1,10 @@
 package handler
 
-import "github.com/gin-gonic/gin"
+import (
+	"strconv"
+
+	"github.com/gin-gonic/gin"
+)
 
 // ログイン中のユーザーIDを取り出す関数
 // AuthMiddleware が c.Set("user", claims) で保存した情報を読む
@@ -19,4 +23,14 @@ func currentUserID(c *gin.Context) (int, bool) {
 	}
 
 	return claims.UserID, true
+}
+
+// URL のパラメータ（:id や :memoId など）を、正の整数として取り出す
+// /api/books/abc のような不正な値なら false を返す
+func parseIDParam(c *gin.Context, name string) (int, bool) {
+	id, err := strconv.Atoi(c.Param(name))
+	if err != nil || id <= 0 {
+		return 0, false
+	}
+	return id, true
 }

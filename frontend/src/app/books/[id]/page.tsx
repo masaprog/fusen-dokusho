@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { serverFetch } from '@/lib/api';
 import { STATUS_LABELS, type Book } from '@/types/book';
+import { type Memo } from '@/types/memo';
 import StarRating from '@/components/StarRating';
 import DeleteBookButton from '@/components/DeleteBookButton';
+import MemoSection from '@/components/MemoSection';
 
 // 本の詳細ページ（/books/[id]）
 // [id] の部分には、URL の数字（/books/3 なら "3"）が入る
@@ -17,14 +19,17 @@ export default async function BookDetailPage({
   const { id } = await params;
   const sp = await searchParams;
 
-  // バックエンドから本の詳細を取得する
-  const res = await serverFetch(`/api/books/${id}`);
+  // バックエンドから「本の詳細」と「ふせんの一覧」を同時に取得する
+  const [res, memosRes] = await Promise.all([
+    serverFetch(`/api/books/${id}`),
+    serverFetch(`/api/books/${id}/memos`),
+  ]);
 
   // 本がない・他人の本・IDが不正 → 404 ページを表示する
   if (res.status === 404 || res.status === 400) {
     notFound();
   }
-  if (!res.ok) {
+  if (!res.ok || !memosRes.ok) {
     return (
       <main className="max-w-3xl mx-auto px-4 py-8">
         <p className="text-red-600">本の取得に失敗しました。時間をおいて再度お試しください。</p>
@@ -32,6 +37,7 @@ export default async function BookDetailPage({
     );
   }
   const { book }: { book: Book } = await res.json();
+  const { memos }: { memos: Memo[] } = await memosRes.json();
 
   // 編集の直後なら、完了メッセージを出す
   const message = sp.updated ? '更新しました' : null;
@@ -72,11 +78,8 @@ export default async function BookDetailPage({
         </div>
       </section>
 
-      {/* TODO: 次のステップで、ふせん（メモ）の追加・一覧・削除を作る */}
-      <section className="mt-8">
-        <h2 className="text-xl font-bold">読書ふせん</h2>
-        <p className="mt-2 text-gray-500 text-sm">（準備中）ここにふせんが表示されます。</p>
-      </section>
+      {/* 読書ふせん（入力欄と一覧） */}
+      <MemoSection bookId={book.id} memos={memos} />
     </main>
   );
 }
