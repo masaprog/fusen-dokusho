@@ -91,6 +91,9 @@ func main() {
 
 		// ジャンル（選択肢）
 		authorized.GET("/genres", handler.GetGenresHandler)
+
+		// アカウント
+		authorized.GET("/account", handler.GetAccountHandler)
 	}
 
 	// TODO: 管理者だけが使えるルート（メンバー管理・ジャンル管理）

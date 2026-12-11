@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"regexp"
 	"time"
+	"unicode/utf8"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
@@ -161,6 +162,12 @@ func UpdateUserHandler(c *gin.Context) {
 	if err := c.ShouldBindJSON(&req); err != nil {
 		log.Printf("会員編集リクエストのバインドエラー: %v", err)
 		c.JSON(http.StatusBadRequest, gin.H{"error": "入力内容が正しくありません"})
+		return
+	}
+
+	// ↓ 追加：ユーザー名の文字数をチェックする
+	if utf8.RuneCountInString(req.Name) > 20 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ユーザー名は20文字以内で入力してください"})
 		return
 	}
 
