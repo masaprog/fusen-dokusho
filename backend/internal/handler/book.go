@@ -49,6 +49,17 @@ type BookRequest struct {
 	Rating  *int   `json:"rating"`  // 未評価のときは null
 }
 
+// 本の一覧の1ページあたりの冊数
+const booksPerPage = 10
+
+// LIKE 検索で特別な意味を持つ記号（% は「何文字でも」、_ は「1文字」）を、
+// ふつうの文字として検索できるようにする（例：「100%」で検索したいとき）
+var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+
+func escapeLike(s string) string {
+	return likeEscaper.Replace(s)
+}
+
 // 本の情報を取得するときの共通の SELECT 文（一覧と詳細で使い回す）
 // LEFT JOIN で、ジャンルが未設定（NULL）の本も取得できるようにする
 const bookSelectQuery = `
@@ -224,11 +235,64 @@ func GetBooksHandler(c *gin.Context) {
 		return
 	}
 
-	// WHERE b.user_id = ? で、自分の本だけを取得する（他人の本は絶対に返さない）
-	query := bookSelectQuery + " WHERE b.user_id = ? ORDER BY b.updated_at DESC, b.id DESC"
+	// --- 検索条件を組み立てる ---
+	// conditions：WHERE に並べる条件、args：? に入れる値（順番をそろえる）
+	// 条件の文字列は決まった形だけを使い、ユーザーが入力した値は必ず ? で渡す
+	// （値を文字列として SQL に直接つなげると、SQLインジェクションを受けるため）
+	conditions := []string{"b.user_id = ?"} // 自分の本だけ（他人の本は絶対に返さない）
+	args := []any{userID}
+
+	// ステータスで絞り込む（例：?status=reading）
+	status := c.Query("status")
+	if status != "" {
+		if !validStatuses[status] {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "ステータスの値が正しくありません"})
+			return
+		}
+		conditions = append(conditions, "b.status = ?")
+		args = append(args, status)
+	}
+
+	// タイトル・著者名で検索する（例：?keyword=猫）
+	keyword := strings.TrimSpace(c.Query("keyword"))
+	if keyword != "" {
+		like := "%" + escapeLike(keyword) + "%" // 「〜を含む」という意味
+		conditions = append(conditions, "(b.title LIKE ? OR b.author LIKE ?)")
+		args = append(args, like, like)
+	}
+
+	where := " WHERE " + strings.Join(conditions, " AND ")
+
+	// --- ページ送り ---
+	// 何ページ目か（例：?page=2）。数字でない・1未満なら1ページ目にする
+	page, err := strconv.Atoi(c.DefaultQuery("page", "1"))
+	if err != nil || page < 1 {
+		page = 1
+	}
 
 	db := database.GetDB()
-	rows, err := db.Query(query, userID)
+
+	// 条件に合う本の総数を数える（全部で何ページあるか計算するため）
+	var totalItems int
+	if err := db.QueryRow("SELECT COUNT(*) FROM book_records b"+where, args...).Scan(&totalItems); err != nil {
+		log.Printf("本の件数取得エラー (UserID=%d): %v", userID, err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "サーバーエラーが発生しました"})
+		return
+	}
+
+	// 総ページ数（例：23冊で1ページ10冊なら、3ページ）
+	totalPages := (totalItems + booksPerPage - 1) / booksPerPage
+	// 存在しないページを指定されたら、最後のページにする
+	if totalPages > 0 && page > totalPages {
+		page = totalPages
+	}
+	offset := (page - 1) * booksPerPage // 何冊目から取得するか
+
+	// LIMIT：最大何冊取るか、OFFSET：何冊飛ばすか
+	query := bookSelectQuery + where + " ORDER BY b.updated_at DESC, b.id DESC LIMIT ? OFFSET ?"
+	queryArgs := append(args, booksPerPage, offset)
+
+	rows, err := db.Query(query, queryArgs...)
 	if err != nil {
 		log.Printf("本の一覧取得エラー (UserID=%d): %v", userID, err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "サーバーエラーが発生しました"})
@@ -254,7 +318,15 @@ func GetBooksHandler(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"books": books})
+	c.JSON(http.StatusOK, gin.H{
+		"books": books,
+		"pagination": gin.H{
+			"currentPage": page,
+			"perPage":     booksPerPage,
+			"totalItems":  totalItems,
+			"totalPages":  totalPages,
+		},
+	})
 }
 
 // 本の詳細を取得する関数（GET /api/books/:id）
