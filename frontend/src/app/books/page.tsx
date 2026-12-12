@@ -3,6 +3,7 @@ import { serverFetch } from "@/lib/api";
 import { STATUS_LABELS, STATUS_OPTIONS, type Book } from "@/types/book";
 import StarRating from "@/components/StarRating";
 import Pagination from "@/components/Pagination";
+import FlashMessage from "@/components/FlashMessage";
 
 // バックエンドから返ってくるページ送りの情報
 type PaginationInfo = {
@@ -82,11 +83,7 @@ export default async function BooksPage({
 
   return (
     <main className="max-w-4xl mx-auto px-4 py-8">
-      {message && (
-        <p className="bg-green-100 text-green-800 p-3 text-center rounded mb-6">
-          {message}
-        </p>
-      )}
+      {message && <FlashMessage message={message} />}
 
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">本の一覧</h1>
