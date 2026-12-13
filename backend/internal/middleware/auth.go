@@ -52,15 +52,17 @@ func AdminAuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		// 型アサーションでクレームを取得する
-		claims, ok := userClaims.(*handler.JWTCustomClaims)
-		// クレームの型が異なる、またはIsAdminフィールドがfalseの場合、403 Forbiddenエラーを返す
-		if !ok || !claims.IsAdmin {
-			log.Printf("管理者権限ミドルウェア: 権限がありません (IsAdmin=%v)", claims.IsAdmin)
-			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "アクセス権限がありません"})
-			return
-		}
-
+	claims, ok := userClaims.(*handler.JWTCustomClaims)
+	if !ok {
+		log.Println("管理者権限ミドルウェア: ユーザー情報の型が正しくありません")
+		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "認証が必要です"})
+		return
+	}
+	if !claims.IsAdmin {
+		log.Printf("管理者権限ミドルウェア: 権限がありません (UserID=%d)", claims.UserID)
+		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "アクセス権限がありません"})
+		return
+	}
 		// 次のミドルウェア関数またはハンドラ関数を実行する
 		c.Next()
 	}
