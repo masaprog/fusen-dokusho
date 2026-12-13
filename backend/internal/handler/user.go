@@ -166,6 +166,7 @@ func UpdateUserHandler(c *gin.Context) {
 	}
 
 	// ↓ 追加：ユーザー名の文字数をチェックする
+	// ユーザー登録について同じバリデーションを追加する、同じ処理は共通化しておく 12/13FB
 	if utf8.RuneCountInString(req.Name) > 20 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "ユーザー名は20文字以内で入力してください"})
 		return

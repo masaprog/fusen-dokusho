@@ -67,6 +67,7 @@ func main() {
 		{
 		auth.POST("/login", handler.LoginHandler)
 		auth.POST("/logout", handler.LogoutHandler)
+		auth.POST("/admin/login", handler.AdminLoginHandler)
 		}
 	}
 
@@ -96,14 +97,14 @@ func main() {
 		authorized.GET("/account", handler.GetAccountHandler)
 	}
 
-	// TODO: 管理者だけが使えるルート（メンバー管理・ジャンル管理）
-	// admin := api.Group("/admin")
-	// admin.Use(middleware.AuthMiddleware())
-	// admin.Use(middleware.AdminAuthMiddleware())
-	// {
-	// 	admin.GET("/members", ...)
-	// 	admin.POST("/genres", ...)
-	// }
+		// 管理者だけが使えるルート
+	admin := api.Group("/admin")
+	admin.Use(middleware.AuthMiddleware(), middleware.AdminAuthMiddleware())
+	{
+		admin.GET("/stats", handler.GetAdminStatsHandler)
+		admin.GET("/members", handler.GetAdminMembersHandler)
+		admin.DELETE("/members/:id", handler.DeleteAdminMemberHandler)
+	}
 
 	// Ginサーバーを起動する
 	port := os.Getenv("PORT")
