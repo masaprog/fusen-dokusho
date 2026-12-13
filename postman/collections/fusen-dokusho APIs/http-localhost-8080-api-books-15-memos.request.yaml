@@ -1,7 +1,7 @@
 $kind: http-request
 name: http://localhost:8080/api/books/15/memos
 description: ""
-url: http://localhost:8080/api/books/15/memos
+url: http://localhost:8080/api/account
 method: GET
 queryParams:
   - key: ""
