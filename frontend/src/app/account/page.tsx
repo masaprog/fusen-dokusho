@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { serverFetch } from "@/lib/api";
-import FlashMessage from "@/components/FlashMessage";
+import Link from 'next/link';
+import { serverFetch } from '@/lib/api';
+import { formatDate } from '@/lib/date';
 
 // アカウント情報の型（バックエンドの AccountResponse と同じ形）
 type Account = {
@@ -9,15 +9,6 @@ type Account = {
   createdAt: string;
 };
 
-// 日時を「2026/12/11」の形にする
-function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString("ja-JP", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    timeZone: "Asia/Tokyo",
-  });
-}
 
 // アカウントページ（/account）
 export default async function AccountPage({
@@ -26,15 +17,13 @@ export default async function AccountPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const sp = await searchParams;
-  const message = sp.updated ? "更新しました" : null;
+  const message = sp.updated ? '更新しました' : null;
 
-  const res = await serverFetch("/api/account");
+  const res = await serverFetch('/api/account');
   if (!res.ok) {
     return (
       <main className="max-w-xl mx-auto px-4 py-8">
-        <p className="text-red-600">
-          アカウント情報の取得に失敗しました。時間をおいて再度お試しください。
-        </p>
+        <p className="text-red-600">アカウント情報の取得に失敗しました。時間をおいて再度お試しください。</p>
       </main>
     );
   }
@@ -42,7 +31,9 @@ export default async function AccountPage({
 
   return (
     <main className="max-w-xl mx-auto px-4 py-8">
-      {message && <FlashMessage message={message} />}
+      {message && (
+        <p className="bg-green-100 text-green-800 p-3 text-center rounded mb-6">{message}</p>
+      )}
 
       <h1 className="text-2xl font-bold mb-6">アカウント</h1>
 

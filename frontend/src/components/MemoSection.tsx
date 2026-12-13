@@ -1,8 +1,9 @@
-'use client'; // クライアント（ブラウザ）側で動作
+"use client"; // クライアント（ブラウザ）側で動作
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { type Memo } from '@/types/memo';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { type Memo } from "@/types/memo";
+import { formatDateTime } from "@/lib/date";
 
 interface MemoSectionProps {
   bookId: number;
@@ -12,51 +13,40 @@ interface MemoSectionProps {
 // ふせんの最大文字数（バックエンドの memoMaxLength と同じ）
 const MAX_LENGTH = 1000;
 
-// 日時を「2026/12/06」の形にする
-// timeZone を指定しておくと、サーバーとブラウザで表示がずれない
-function formatDate(value: string): string {
-  return new Date(value).toLocaleDateString('ja-JP', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: 'Asia/Tokyo',
-  });
-}
-
 // 本の詳細画面の「読書ふせん」の部分（入力欄と一覧）
 export default function MemoSection({ bookId, memos }: MemoSectionProps) {
   const router = useRouter();
-  const [content, setContent] = useState(''); // 入力中のふせんの内容
-  const [errorMessage, setErrorMessage] = useState('');
+  const [content, setContent] = useState(""); // 入力中のふせんの内容
+  const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false); // 送信中か（連打を防ぐ）
 
   // 「ふせんを追加」を押したときの処理
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setErrorMessage('');
+    setErrorMessage("");
 
     if (!content.trim()) {
-      setErrorMessage('ふせんの内容を入力してください。');
+      setErrorMessage("ふせんの内容を入力してください。");
       return;
     }
 
     setIsSubmitting(true);
     try {
       const res = await fetch(`/api/books/${bookId}/memos`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content }),
       });
 
       if (res.ok) {
-        setContent(''); // 入力欄を空にする
+        setContent(""); // 入力欄を空にする
         router.refresh(); // サーバー側でふせんの一覧を取得し直して、画面を更新する
       } else {
         const data = await res.json();
-        setErrorMessage(data.error || 'ふせんの追加に失敗しました。');
+        setErrorMessage(data.error || "ふせんの追加に失敗しました。");
       }
     } catch {
-      setErrorMessage('通信エラーが発生しました。');
+      setErrorMessage("通信エラーが発生しました。");
     }
     setIsSubmitting(false);
   };
@@ -64,19 +54,21 @@ export default function MemoSection({ bookId, memos }: MemoSectionProps) {
   // 「削除」を押したときの処理
   const handleDelete = async (memoId: number) => {
     // ブラウザの確認ウィンドウを出す（キャンセルなら何もしない）
-    if (!window.confirm('このふせんを削除しますか？')) return;
+    if (!window.confirm("このふせんを削除しますか？")) return;
 
-    setErrorMessage('');
+    setErrorMessage("");
     try {
-      const res = await fetch(`/api/books/${bookId}/memos/${memoId}`, { method: 'DELETE' });
+      const res = await fetch(`/api/books/${bookId}/memos/${memoId}`, {
+        method: "DELETE",
+      });
       if (res.ok) {
         router.refresh();
       } else {
         const data = await res.json();
-        setErrorMessage(data.error || 'ふせんの削除に失敗しました。');
+        setErrorMessage(data.error || "ふせんの削除に失敗しました。");
       }
     } catch {
-      setErrorMessage('通信エラーが発生しました。');
+      setErrorMessage("通信エラーが発生しました。");
     }
   };
 
@@ -96,16 +88,20 @@ export default function MemoSection({ bookId, memos }: MemoSectionProps) {
         />
         <div className="mt-2 flex items-center justify-between">
           {/* 入力中の文字数を表示する */}
-          <span className="text-xs text-gray-500">{content.length} / {MAX_LENGTH}</span>
+          <span className="text-xs text-gray-500">
+            {content.length} / {MAX_LENGTH}
+          </span>
           <button
             type="submit"
             disabled={isSubmitting}
             className="bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white px-4 py-2 rounded-sm font-semibold"
           >
-            {isSubmitting ? '追加中...' : 'ふせんを追加'}
+            {isSubmitting ? "追加中..." : "ふせんを追加"}
           </button>
         </div>
-        {errorMessage && <p className="mt-2 text-sm text-red-600">{errorMessage}</p>}
+        {errorMessage && (
+          <p className="mt-2 text-sm text-red-600">{errorMessage}</p>
+        )}
       </form>
 
       {/* ふせんの一覧 */}
@@ -117,12 +113,19 @@ export default function MemoSection({ bookId, memos }: MemoSectionProps) {
         <ul className="mt-6 space-y-3">
           {memos.map((memo) => (
             // 黄色い背景と左の線で、ふせんらしく見せる
-            <li key={memo.id} className="bg-yellow-100 border-l-4 border-amber-400 p-4 shadow-sm">
+            <li
+              key={memo.id}
+              className="bg-yellow-100 border-l-4 border-amber-400 p-4 shadow-sm"
+            >
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-xs text-gray-500">{formatDate(memo.createdAt)}</p>
+                  <p className="text-xs text-gray-500">
+                    {formatDateTime(memo.createdAt)}
+                  </p>
                   {/* whitespace-pre-wrap：入力した改行をそのまま表示する */}
-                  <p className="mt-1 whitespace-pre-wrap break-words">{memo.content}</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words">
+                    {memo.content}
+                  </p>
                 </div>
                 <button
                   type="button"

@@ -143,7 +143,7 @@ export default async function BooksPage({
             href={status ? `/books?status=${status}` : "/books"}
             className="ml-3 text-amber-700 hover:underline"
           >
-            検索をやめる
+            検索をクリア
           </Link>
         </p>
       )}

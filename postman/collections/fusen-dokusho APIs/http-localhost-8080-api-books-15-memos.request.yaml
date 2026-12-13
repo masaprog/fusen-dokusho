@@ -1,0 +1,14 @@
+$kind: http-request
+name: http://localhost:8080/api/books/15/memos
+description: ""
+url: http://localhost:8080/api/books/15/memos
+method: GET
+queryParams:
+  - key: ""
+    value: ""
+    disabled: true
+    description: ""
+body:
+  type: json
+  content: '{ "content": "第1章：難しいので読めていません" }'
+order: 6000
